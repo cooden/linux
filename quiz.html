@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Linux 命令小测验 - 答题前填写姓名 | Linux 在线学习</title>
+  <link rel="stylesheet" href="assets/css/style.css?v=4">
+  <style>
+    .quiz-wrap {
+      min-height: calc(100vh - 64px); display: flex; align-items: center; justify-content: center;
+      padding: 32px 16px; background: var(--bg);
+    }
+    .quiz-card {
+      width: 100%; max-width: 560px; background: var(--card-bg);
+      border: 1px solid var(--border); border-radius: 12px; padding: 32px;
+    }
+    .quiz-card h1 { font-size: 22px; color: var(--text); margin-bottom: 8px; }
+    .quiz-card .sub { color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+    .quiz-label { display: block; font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 8px; }
+    .quiz-name {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px;
+      font-size: 15px; outline: none; background: #fff; color: var(--text);
+    }
+    .quiz-name:focus { border-color: var(--primary); }
+    .quiz-err { color: #b91c1c; font-size: 13px; margin-top: 8px; min-height: 18px; }
+    .quiz-btn {
+      padding: 10px 24px; border-radius: 8px; border: none; cursor: pointer;
+      font-size: 15px; font-weight: 600; background: var(--primary); color: #fff;
+    }
+    .quiz-btn:hover { opacity: .92; }
+    .quiz-btn.ghost { background: #fff; color: var(--text); border: 1px solid var(--border); }
+    .quiz-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+    .quiz-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-muted); margin-bottom: 10px; }
+    .quiz-bar { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 24px; }
+    .quiz-bar-inner { height: 100%; width: 0; background: var(--primary); transition: width .25s; }
+    .quiz-q { font-size: 18px; color: var(--text); margin-bottom: 18px; line-height: 1.5; }
+    .quiz-option {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      padding: 12px 14px; margin-bottom: 10px; border: 1px solid var(--border);
+      border-radius: 8px; background: #fff; cursor: pointer; font-size: 15px; color: var(--text);
+    }
+    .quiz-option:hover:not(:disabled) { border-color: var(--primary); background: #f8fafc; }
+    .quiz-option:disabled { cursor: default; }
+    .quiz-option .key {
+      flex: 0 0 auto; width: 24px; height: 24px; border-radius: 50%; background: var(--bg);
+      display: inline-flex; align-items: center; justify-content: center; font-weight: 600; font-size: 13px;
+    }
+    .quiz-option.correct { border-color: #059669; background: #ecfdf5; color: #065f46; }
+    .quiz-option.correct .key { background: #059669; color: #fff; }
+    .quiz-option.wrong { border-color: #dc2626; background: #fef2f2; color: #991b1b; }
+    .quiz-option.wrong .key { background: #dc2626; color: #fff; }
+    .quiz-feedback { font-size: 14px; margin-top: 6px; min-height: 20px; }
+    .quiz-feedback.ok { color: #059669; }
+    .quiz-feedback.no { color: #b91c1c; }
+    .result-score { font-size: 36px; font-weight: 700; color: var(--primary); margin: 16px 0 6px; }
+    .result-comment { font-size: 15px; color: var(--text); margin-bottom: 4px; }
+    .hidden { display: none !important; }
+  </style>
+
+  <!-- 百度统计 -->
+  <script>
+    var _hmt = _hmt || [];
+    (function() {
+      var hm = document.createElement("script");
+      hm.src = "https://hm.baidu.com/hm.js?78a1b20e8469a95c435d81b8d0797706";
+      var s = document.getElementsByTagName("script")[0];
+      s.parentNode.insertBefore(hm, s);
+    })();
+  </script>
+</head>
+<body class="tools-theme">
+
+<div class="quiz-wrap">
+  <div class="quiz-card">
+    <!-- 开始：填写姓名 -->
+    <div id="start-screen">
+      <h1>Linux 命令小测验</h1>
+      <p class="sub">共 6 道单选题，答完立即出成绩。开始前请先填写你的姓名。</p>
+      <label class="quiz-label" for="quiz-name">你的姓名</label>
+      <input id="quiz-name" class="quiz-name" type="text" maxlength="20" placeholder="请输入姓名" autocomplete="off">
+      <div class="quiz-err" id="name-err"></div>
+      <div class="quiz-actions">
+        <button class="quiz-btn" id="btn-start">开始答题</button>
+      </div>
+    </div>
+
+    <!-- 答题 -->
+    <div id="quiz-screen" class="hidden">
+      <div class="quiz-top">
+        <span id="quiz-who"></span>
+        <span id="quiz-progress"></span>
+      </div>
+      <div class="quiz-bar"><div class="quiz-bar-inner" id="quiz-bar-inner"></div></div>
+      <h2 class="quiz-q" id="quiz-q"></h2>
+      <div id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback"></div>
+    </div>
+
+    <!-- 结果 -->
+    <div id="result-screen" class="hidden">
+      <h1 id="result-title">测验完成</h1>
+      <div class="result-score" id="result-score"></div>
+      <p class="result-comment" id="result-comment"></p>
+      <div class="quiz-actions">
+        <button class="quiz-btn" id="btn-retry">再测一次</button>
+        <button class="quiz-btn ghost" id="btn-back">返回学习终端</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/tracker.js?v=2" data-site="tools"></script>
+<script src="assets/js/common.js?v=2"></script>
+<script>
+App.mount({
+  site: 'tools',
+  brand: 'Linux 命令学习',
+  brandIcon: '🐧',
+  nav: [
+    { label: '终端练习', href: 'index.html' },
+    { label: '小测验', href: 'quiz.html' }
+  ]
+});
+if (window.MTA) MTA.track('view_tool', { tool: 'linux_quiz' });
+
+/* ===================== 题库 ===================== */
+const QUESTIONS = [
+  { q: '查看当前所在目录的命令是？', options: ['pwd', 'ls', 'cd', 'cat'], answer: 0 },
+  { q: '创建新目录用哪个命令？', options: ['touch', 'mkdir', 'rm', 'cp'], answer: 1 },
+  { q: '列出目录里的文件用哪个命令？', options: ['cat', 'cd', 'ls', 'pwd'], answer: 2 },
+  { q: '查看文件内容用哪个命令？', options: ['echo', 'cat', 'mv', 'mkdir'], answer: 1 },
+  { q: '回到上一级目录用哪个命令？', options: ['cd ~', 'cd /', 'cd ..', 'cd -'], answer: 2 },
+  { q: '搜索文件里包含关键字的行用哪个命令？', options: ['grep', 'sort', 'wc', 'uniq'], answer: 0 }
+];
+
+const $ = id => document.getElementById(id);
+let userName = '';
+let current = 0;
+let score = 0;
+let locked = false;
+
+/* ===================== 开始 ===================== */
+function startQuiz(name) {
+  userName = name;
+  current = 0;
+  score = 0;
+  locked = false;
+  $('start-screen').classList.add('hidden');
+  $('result-screen').classList.add('hidden');
+  $('quiz-screen').classList.remove('hidden');
+  $('quiz-who').textContent = '答题人：' + userName;
+  renderQuestion();
+}
+
+$('btn-start').onclick = () => {
+  const name = $('quiz-name').value.trim();
+  if (!name) {
+    $('name-err').textContent = '请先填写姓名再开始答题';
+    $('quiz-name').focus();
+    return;
+  }
+  $('name-err').textContent = '';
+  if (window.MTA) MTA.track('linux_quiz_start', {});
+  startQuiz(name);
+};
+
+$('quiz-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') $('btn-start').click();
+});
+
+/* ===================== 答题 ===================== */
+function renderQuestion() {
+  const item = QUESTIONS[current];
+  $('quiz-progress').textContent = '第 ' + (current + 1) + ' / ' + QUESTIONS.length + ' 题';
+  $('quiz-bar-inner').style.width = (current / QUESTIONS.length * 100) + '%';
+  $('quiz-q').textContent = (current + 1) + '. ' + item.q;
+  $('quiz-feedback').textContent = '';
+  $('quiz-feedback').className = 'quiz-feedback';
+
+  const box = $('quiz-options');
+  box.innerHTML = '';
+  const keys = ['A', 'B', 'C', 'D'];
+  item.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-option';
+    btn.innerHTML = '<span class="key">' + keys[i] + '</span><span>' + opt + '</span>';
+    btn.onclick = () => choose(i);
+    box.appendChild(btn);
+  });
+}
+
+function choose(idx) {
+  if (locked) return;
+  locked = true;
+  const item = QUESTIONS[current];
+  const btns = $('quiz-options').querySelectorAll('.quiz-option');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (i === item.answer) b.classList.add('correct');
+  });
+  const fb = $('quiz-feedback');
+  if (idx === item.answer) {
+    score++;
+    fb.textContent = '回答正确！';
+    fb.className = 'quiz-feedback ok';
+  } else {
+    btns[idx].classList.add('wrong');
+    fb.textContent = '答错了，正确答案是：' + item.options[item.answer];
+    fb.className = 'quiz-feedback no';
+  }
+  setTimeout(() => {
+    locked = false;
+    current++;
+    if (current >= QUESTIONS.length) showResult();
+    else renderQuestion();
+  }, 900);
+}
+
+/* ===================== 结果 ===================== */
+function showResult() {
+  $('quiz-screen').classList.add('hidden');
+  $('result-screen').classList.remove('hidden');
+  const total = QUESTIONS.length;
+  $('result-title').textContent = userName + '，测验完成！';
+  $('result-score').textContent = '答对 ' + score + ' / ' + total + ' 题';
+  let comment;
+  if (score === total) comment = '全部答对，Linux 命令掌握得很扎实！';
+  else if (score >= total - 1) comment = '非常棒，只差一点点就满分了。';
+  else if (score >= total / 2) comment = '基础不错，回到终端再练几遍就会更熟。';
+  else comment = '别灰心，从右侧课程一节节练起来吧。';
+  $('result-comment').textContent = comment;
+}
+
+$('btn-retry').onclick = () => startQuiz(userName);
+$('btn-back').onclick = () => { location.href = 'index.html'; };
+
+$('quiz-name').focus();
+</script>
+</body>
+</html>

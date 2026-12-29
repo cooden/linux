@@ -144,6 +144,7 @@
     <button id="btn-sample" title="执行示例命令">示例命令</button>
     <button id="btn-clear" title="清空终端">清空终端</button>
     <button id="btn-reset" title="恢复初始文件系统">重置文件系统</button>
+    <button id="btn-quiz" title="Linux 命令小测验">小测验</button>
     <span class="spacer"></span>
     <span class="lx-status" id="lx-status">就绪</span>
   </div>
@@ -195,8 +196,8 @@ App.mount({
   brand: 'Linux 命令学习',
   brandIcon: '🐧',
   nav: [
-    { label: '工具箱', href: 'index.html' },
-    { label: 'Linux 学习', href: 'linux.html' }
+    { label: '终端练习', href: 'index.html' },
+    { label: '小测验', href: 'quiz.html' }
   ]
 });
 document.getElementById('ad-bottom').appendChild(App.ad('leaderboard'));
@@ -867,6 +868,8 @@ $('btn-sample').onclick = () => {
   sample.forEach(c => executeLine(c));
   input.focus();
 };
+
+$('btn-quiz').onclick = () => { location.href = 'quiz.html'; };
 
 $('btn-clear').onclick = () => {
   clearTerminal();
